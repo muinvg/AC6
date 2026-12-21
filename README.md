@@ -14,6 +14,9 @@ AC6に関するツール類の置き場として使用
  / 
 [ Ver0.5 ](https://muinvg.github.io/AC6/Assembly_Explorer_v05.html) 
 
+PS版S帯レートボーダの記録: 
+[PS版レートボーダー](https://muinvg.github.io/AC6/rate/) 
+
 レーティング計算: 
 [レーティング計算ツール（仮）](https://muinvg.github.io/AC6/elo_sim4.html) 
 
