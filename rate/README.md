@@ -1,5 +1,5 @@
 # AC6
-AC6のレートボーダー推移情報の置き場
+PS版AC6のレートボーダー推移情報の置き場
 
 レートボーダー: 
 [ シーズン18 ](https://muinvg.github.io/AC6/rate/rate_s18.html) 
