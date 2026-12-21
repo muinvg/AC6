@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PS版AC6 レートボーダー推移 シーズン17</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 20px; color: #222; background: #f7f8fa; }
+  main { max-width: 1200px; margin: auto; }
+  h1 { font-size: 1.25rem; }
+  .panel { background: white; border: 1px solid #ddd; border-radius: 10px; padding: 12px; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
+  .grid { stroke: #e5e7eb; stroke-width: 1; }
+  .axis { stroke: #444; stroke-width: 1.5; }
+  .tick { fill: #555; font-size: 12px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 18px; margin: 0 0 8px 56px; font-size: 14px; }
+  .legend span::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--c); margin-right: 6px; }
+  .point { cursor: pointer; }
+  .point:focus { outline: none; stroke: #2563eb; stroke-width: 3; }
+  #tooltip { position: fixed; z-index: 5; display: none; pointer-events: none; background: rgba(25, 30, 40, .95); color: white; padding: 8px 10px; border-radius: 6px; font-size: 13px; line-height: 1.5; box-shadow: 0 3px 12px #0003; white-space: nowrap; }
+  #status { color: #555; font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>PS版AC6 レートボーダー推移 シーズン17</h1>
+  <div class="panel">
+    <div class="legend"><span style="--c:#000">100位</span><span style="--c:#e68a00">10位</span><span style="--c:#e02020">1位</span></div>
+    <svg id="chart" viewBox="0 0 1100 540" role="img" aria-label="日時を横軸、数値を縦軸とする3系列の散布図"></svg>
+    <p id="status" aria-live="polite"></p>
+  </div>
+</main>
+<div id="tooltip" role="tooltip"></div>
+
+<!-- データ更新は次のテキストに行を追記するだけです。列順は変更しないでください。 -->
+<script id="csv-data" type="text/plain">
+T100,T10,T1,Y,M,D,h,m
+1562,1867,2097,2026,10,9,19,21
+1568,1887,2105,2026,10,10,6,37
+1571,1887,2105,2026,10,10,11,24
+1582,1898,2125,2026,10,11,6,23
+1595,1911,2132,2026,10,11,20,30
+1606,1916,2163,2026,10,12,8,16
+1607,1921,2163,2026,10,12,20,33
+1611,1916,2190,2026,10,13,7,0
+1621,1926,2190,2026,10,13,13,52
+1637,1926,2155,2026,10,14,6,34
+1632,1926,2160,2026,10,14,13,24
+1626,1926,2160,2026,10,14,18,43
+1640,1931,2200,2026,10,15,8,6
+1640,1938,2200,2026,10,15,18,57
+1645,1945,2221,2026,10,16,7,58
+1645,1945,2221,2026,10,16,18,28
+1657,1957,2233,2026,10,17,5,46
+1670,1962,2233,2026,10,17,19,47
+1674,1973,2241,2026,10,18,10,7
+1682,1975,2241,2026,10,18,21,0
+1686,1982,2249,2026,10,19,6,31
+1699,1984,2249,2026,10,19,21,54
+1699,1994,2260,2026,10,20,9,0
+1699,1994,2260,2026,10,20,17,56
+1704,1994,2280,2026,10,21,7,40
+1709,2003,2280,2026,10,21,19,29
+1713,2018,2247,2026,10,22,5,57
+1713,2018,2263,2026,10,22,17,53
+1715,2018,2301,2026,10,23,12,7
+1723,2017,2319,2026,10,24,6,35
+1723,2018,2319,2026,10,24,17,19
+1726,2036,2330,2026,10,25,8,2
+1730,2028,2331,2026,10,26,7,11
+1732,2043,2333,2026,10,26,19,27
+1741,2028,2352,2026,10,26,23,51
+1741,2031,2352,2026,10,27,6,9
+1744,2052,2352,2026,10,27,19,30
+1751,2052,2352,2026,10,28,6,11
+1752,2039,2352,2026,10,28,19,55
+1750,2041,2346,2026,10,28,21,58
+1753,2042,2374,2026,10,29,9,21
+1753,2087,2374,2026,10,29,18,28
+1762,2087,2351,2026,10,30,5,48
+1760,2102,2313,2026,10,30,19,4
+1766,2096,2389,2026,10,31,7,36
+1767,2068,2400,2026,10,31,18,36
+1767,2068,2407,2026,10,31,20,58
+1775,2054,2451,2026,11,1,5,53
+1777,2089,2458,2026,11,1,21,53
+1777,2089,2436,2026,11,2,6,9
+1778,2051,2452,2026,11,2,19,7
+1787,2054,2453,2026,11,3,5,36
+1788,2102,2453,2026,11,3,18,33
+1794,2102,2408,2026,11,4,5,33
+1797,2102,2431,2026,11,4,20,33
+1800,2102,2442,2026,11,5,6,17
+1800,2102,2451,2026,11,5,19,45
+1805,2102,2452,2026,11,6,9,33
+1804,2102,2452,2026,11,6,20,25
+1804,2102,2452,2026,11,7,6,45
+1808,2102,2452,2026,11,7,19,31
+1806,2132,2452,2026,11,8,6,46
+1806,2135,2452,2026,11,8,17,54
+1814,2147,2453,2026,11,9,14,25
+1818,2137,2453,2026,11,10,6,8
+1815,2137,2453,2026,11,10,19,7
+1821,2137,2453,2026,11,11,6,4
+1829,2116,2453,2026,11,12,7,33
+1829,2132,2453,2026,11,12,19,42
+1834,2132,2453,2026,11,13,6,7
+1833,2132,2453,2026,11,13,19,17
+1830,2132,2453,2026,11,13,21,54
+1838,2132,2453,2026,11,14,8,48
+1841,2159,2453,2026,11,14,21,36
+1841,2159,2453,2026,11,15,6,9
+1841,2125,2453,2026,11,16,0,10
+1847,2130,2453,2026,11,16,6,6
+1848,2190,2453,2026,11,16,21,40
+1838,2171,2453,2026,11,17,6,14
+1848,2172,2453,2026,11,17,21,53
+1848,2152,2453,2026,11,18,5,55
+1854,2152,2453,2026,11,18,22,24
+1861,2156,2453,2026,11,19,6,3
+1861,2156,2453,2026,11,19,19,1
+1864,2156,2453,2026,11,19,21,45
+1867,2159,2453,2026,11,20,6,15
+1867,2165,2453,2026,11,20,11,57
+1867,2165,2453,2026,11,20,17,55
+1869,2159,2453,2026,11,20,21,17
+1872,2157,2458,2026,11,21,5,43
+1872,2157,2485,2026,11,21,7,19
+1872,2157,2545,2026,11,21,8,45
+1872,2157,2545,2026,11,21,12,12
+1872,2161,2545,2026,11,21,15,5
+1872,2157,2545,2026,11,21,18,54
+1872,2157,2550,2026,11,21,21,16
+1875,2157,2550,2026,11,22,5,39
+1875,2157,2550,2026,11,22,7,27
+1875,2157,2550,2026,11,22,9,26
+1875,2157,2550,2026,11,22,11,53
+1877,2157,2550,2026,11,22,14,47
+1877,2157,2550,2026,11,22,17,57
+1878,2157,2550,2026,11,22,21,16
+1879,2157,2551,2026,11,22,22,37
+1879,2159,2555,2026,11,23,6,3
+1879,2159,2555,2026,11,23,9,0
+1879,2185,2555,2026,11,23,12,0
+1885,2186,2555,2026,11,23,17,0
+1885,2186,2555,2026,11,23,19,10
+1885,2186,2555,2026,11,23,21,13
+1890,2207,2555,2026,11,24,5,20
+1890,2186,2555,2026,11,24,8,6
+1890,2175,2555,2026,11,24,15,14
+1893,2175,2555,2026,11,24,18,6
+1899,2175,2555,2026,11,24,21,21
+1903,2183,2555,2026,11,25,5,42
+1906,2183,2555,2026,11,25,9,15
+1906,2183,2555,2026,11,25,12,11
+1906,2183,2555,2026,11,25,15,29
+1906,2183,2555,2026,11,25,18,4
+1909,2183,2555,2026,11,25,21,7
+1912,2207,2555,2026,11,26,5,27
+1911,2207,2555,2026,11,26,9,21
+1912,2207,2555,2026,11,26,12,4
+1912,2207,2555,2026,11,26,14,57
+1911,2207,2555,2026,11,26,18,0
+1912,2214,2555,2026,11,26,20,58
+1930,2225,2555,2026,11,27,5,30
+1932,2225,2555,2026,11,27,7,0
+1932,2225,2555,2026,11,27,8,33
+1932,2225,2555,2026,11,27,10,2
+1932,2225,2555,2026,11,27,11,5
+1933,2225,2555,2026,11,27,12,2
+1934,2225,2555,2026,11,27,13,1
+1934,2225,2555,2026,11,27,14,3
+1934,2225,2555,2026,11,27,14,30
+1934,2225,2555,2026,11,27,15,1
+1936,2225,2555,2026,11,27,15,15
+1934,2225,2555,2026,11,27,15,28
+1934,2225,2555,2026,11,27,15,44
+1934,2225,2560,2026,11,27,15,55
+1934,2225,2565,2026,11,27,15,57
+</script>
+<script>
+(() => {
+  'use strict';
+  const svg = document.getElementById('chart');
+  const status = document.getElementById('status');
+  const tooltip = document.getElementById('tooltip');
+  const NS = 'http://www.w3.org/2000/svg';
+  const W = 1100, H = 540;
+  const margin = {left: 72, right: 28, top: 22, bottom: 64};
+  const plotW = W - margin.left - margin.right;
+  const plotH = H - margin.top - margin.bottom;
+  const DAY = 86400000;
+  const series = [
+    {key: 'T100', color: '#000000'},
+    {key: 'T10', color: '#e68a00'},
+    {key: 'T1', color: '#e02020'}
+  ];
+  function element(tag, attrs = {}, parent = svg, text) {
+    const el = document.createElementNS(NS, tag);
+    for (const [key, val] of Object.entries(attrs)) el.setAttribute(key, String(val));
+    if (text !== undefined) el.textContent = text;
+    parent.appendChild(el);
+    return el;
+  }
+  function parseCSV(raw) {
+    const lines = raw.trim().split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    if (lines.shift() !== 'T100,T10,T1,Y,M,D,h,m') throw Error('CSVのヘッダーが正しくありません。');
+    return lines.map((line, index) => {
+      const values = line.split(',').map(s => s.trim());
+      if (values.length !== 8 || values.some(v => v === '' || !Number.isFinite(Number(v)))) {
+        throw Error(`${index + 2}行目の数値または列数が不正です。`);
+      }
+      const [T100,T10,T1,Y,M,D,h,m] = values.map(Number);
+      if (![Y,M,D,h,m].every(Number.isInteger) || Y < 100 || Y > 9999 || M < 1 || M > 12 || D < 1 || D > 31 || h < 0 || h > 23 || m < 0 || m > 59) {
+        throw Error(`${index + 2}行目の日時が不正です。`);
+      }
+      const date = new Date(0);
+      date.setUTCFullYear(Y, M - 1, D);
+      date.setUTCHours(h, m, 0, 0);
+      if (date.getUTCFullYear() !== Y || date.getUTCMonth() !== M - 1 || date.getUTCDate() !== D) {
+        throw Error(`${index + 2}行目の日付が存在しません。`);
+      }
+      return {T100,T10,T1,Y,M,D,h,m, time: date.getTime()};
+    });
+  }
+  const fmt = row => `${row.Y}/${String(row.M).padStart(2,'0')}/${String(row.D).padStart(2,'0')} ${String(row.h).padStart(2,'0')}:${String(row.m).padStart(2,'0')}`;
+  function showTip(event, row, key) {
+    tooltip.replaceChildren();
+    const lines = [`日時: ${fmt(row)}`, `系列: ${key}`, `数値: ${row[key]}`];
+    lines.forEach((s, i) => { if (i) tooltip.appendChild(document.createElement('br')); tooltip.appendChild(document.createTextNode(s)); });
+    tooltip.style.display = 'block';
+    const x = Math.min(event.clientX + 14, window.innerWidth - tooltip.offsetWidth - 8);
+    const y = Math.max(8, Math.min(event.clientY + 14, window.innerHeight - tooltip.offsetHeight - 8));
+    tooltip.style.left = Math.max(8, x) + 'px';
+    tooltip.style.top = y + 'px';
+  }
+  function draw(rows) {
+    if (!rows.length) throw Error('データがありません。');
+    const times = rows.map(r => r.time);
+    const minTime = Math.floor(Math.min(...times) / DAY) * DAY;
+    const maxTime = (Math.floor(Math.max(...times) / DAY) + 1) * DAY;
+    const allValues = rows.flatMap(r => series.map(s => r[s.key]));
+    const rawMin = Math.min(...allValues), rawMax = Math.max(...allValues);
+    let yMin = Math.floor(rawMin / 100) * 100;
+    let yMax = Math.ceil(rawMax / 100) * 100;
+    if (yMin === yMax) { yMin -= 100; yMax += 100; }
+    const xScale = t => margin.left + (t - minTime) / (maxTime - minTime) * plotW;
+    const yScale = v => margin.top + (yMax - v) / (yMax - yMin) * plotH;
+    const gGrid = element('g');
+    const gAxis = element('g');
+    const dayCount = Math.round((maxTime - minTime) / DAY);
+    // 目盛り線は毎日、ラベルは重ならない間隔で表示します。
+    const labelStep = Math.max(1, Math.ceil(dayCount / 16));
+    for (let i = 0; i <= dayCount; i++) {
+      const t = minTime + i * DAY, x = xScale(t);
+      element('line', {x1:x,y1:margin.top,x2:x,y2:margin.top+plotH,class:'grid'}, gGrid);
+      if (i % labelStep === 0 || i === dayCount) {
+        const d = new Date(t);
+        const label = `${d.getUTCMonth()+1}/${d.getUTCDate()}`;
+        element('text', {x,y:H-margin.bottom+20,'text-anchor':'middle',class:'tick'}, gAxis, label);
+      }
+    }
+    for (let y = yMin; y <= yMax; y += 100) {
+      const py = yScale(y);
+      element('line', {x1:margin.left,y1:py,x2:W-margin.right,y2:py,class:'grid'}, gGrid);
+      element('text', {x:margin.left-10,y:py+4,'text-anchor':'end',class:'tick'}, gAxis, y.toLocaleString('ja-JP'));
+    }
+    element('line', {x1:margin.left,y1:margin.top,x2:margin.left,y2:H-margin.bottom,class:'axis'},gAxis);
+    element('line', {x1:margin.left,y1:H-margin.bottom,x2:W-margin.right,y2:H-margin.bottom,class:'axis'},gAxis);
+    element('text', {x:W/2,y:H-9,'text-anchor':'middle',class:'tick'},gAxis,'日時 (M/D)');
+    element('text', {x:19,y:H/2,transform:`rotate(-90 19 ${H/2})`,'text-anchor':'middle',class:'tick'},gAxis,'数値');
+    for (const s of series) {
+      for (const row of rows) {
+        const circle = element('circle', {cx:xScale(row.time),cy:yScale(row[s.key]),r:4.5,fill:s.color,class:'point',tabindex:0,
+          'aria-label':`${s.key} ${row[s.key]}、${fmt(row)}`});
+        circle.addEventListener('pointerenter', e => showTip(e,row,s.key));
+        circle.addEventListener('pointermove', e => showTip(e,row,s.key));
+        circle.addEventListener('pointerleave', () => tooltip.style.display='none');
+        circle.addEventListener('focus', () => {
+          const rect = circle.getBoundingClientRect();
+          showTip({clientX:rect.left+rect.width/2,clientY:rect.top+rect.height/2},row,s.key);
+        });
+        circle.addEventListener('blur', () => tooltip.style.display='none');
+        circle.addEventListener('click', e => showTip(e,row,s.key));
+      }
+    }
+    status.textContent = `${rows.length}件のデータ / ${new Date(minTime).getUTCFullYear()}/${new Date(minTime).getUTCMonth()+1}/${new Date(minTime).getUTCDate()} ～ ${new Date(maxTime-DAY).getUTCFullYear()}/${new Date(maxTime-DAY).getUTCMonth()+1}/${new Date(maxTime-DAY).getUTCDate()}（日付ラベルは適宜間引き）`;
+  }
+  try { draw(parseCSV(document.getElementById('csv-data').textContent)); }
+  catch (err) { status.textContent = 'エラー: ' + err.message; status.style.color = '#b00020'; }
+})();
+</script>
+</body>
+</html>
