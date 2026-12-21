@@ -1,7 +1,7 @@
-# AC6
+# PS版AC6レートボーダー
 PS版AC6のレートボーダー推移情報の置き場
 
-レートボーダー: 
+記録: 
 [ シーズン18 ](https://muinvg.github.io/AC6/rate/rate_s18.html) 
  / 
 [ シーズン17 ](https://muinvg.github.io/AC6/rate/rate_s17.html) 
